@@ -1,0 +1,11 @@
+# ملفات الموديلات والناتج مش محتاجة تترفع على GitHub
+*.onnx
+*.bin
+*.safetensors
+*.wav
+*.mp3
+*.mp4
+*.srt
+__pycache__/
+.venv/
+output/
