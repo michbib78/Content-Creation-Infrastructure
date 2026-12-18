@@ -104,6 +104,44 @@ Whisper موديل من OpenAI بيحوّل الكلام لمكتوب بدقة �
 
 ---
 
+## 5) خط الريل الجاهز: من المقاطع للفيديو المنشور
+
+الملفات دي هي اللي بنشتغل بيها فعليًا في كل ريل. كل سكربت بيشتغل لوحده من سطر الأوامر، وفيه كمان سكربت واحد بيشغلهم كلهم ورا بعض.
+
+| السكربت | بيعمل إيه | مثال |
+|---|---|---|
+| `Video_Automation/vertical_cut.py` | بيقص اللحظات ويحوّل كل مقطع لـ 1080×1920 / 30fps ويجمعهم بالترتيب | `python vertical_cut.py out.mp4 a.mp4:3-5.3 b.mp4:8-10.4` |
+| `Video_Automation/brand_overlay.py` | اللوجو الأبيض بجلو أبيض وشادو خفيف، من غير أي بوكس وراه | `python brand_overlay.py in.mp4 out.mp4 --logo Visuals/soliman_logo_white.png` |
+| `Video_Automation/whatsapp_pill.py` | شريط كحلي تحت الفيديو فيه أيقونة واتساب ذهبية وأرقام التليفونات | `python whatsapp_pill.py in.mp4 out.mp4 -n 01050500639 -n 01227877540` |
+| `Audio/mix_audio.py` | الموسيقى تحت التعليق الصوتي، والموسيقى تهدى لوحدها وقت الكلام | `python mix_audio.py in.mp4 out.mp4 --voice v.wav --music m.mp3` |
+| `Video_Automation/frame_sheet.py` | شيت فريمات (صور من الفيديو جنب بعض) للمراجعة قبل النشر | `python frame_sheet.py in.mp4 sheet.jpg --count 8` |
+| `Video_Automation/build_reel.py` | الـ pipeline كله بكوماند واحد | `python build_reel.py --shot a.mp4:3-5.3 --logo ../Visuals/soliman_logo_white.png -n 01050500639 -n 01227877540 --out reel.mp4` |
+
+**ملفات مساعدة:** `Visuals/soliman_logo_white.png` (اللوجو الأبيض بخلفية شفافة) و `Visuals/whatsapp_glyph.png` (أيقونة واتساب ذهبية، ومصدرها SVG في نفس المجلد).
+
+**قواعد ثابتة في الشغل:** مفيش أي نص محروق على الفيديو غير اللوجو والأرقام، مفيش موشن صناعي، والقطع هادي وكل لقطة بتاخد وقتها. اللوجو فوق يمين بحجم صغير، والأرقام في شريط تحت.
+
+---
+
+## The reel pipeline (English)
+
+These are the scripts that actually build every reel. Each one runs standalone from the command line; `build_reel.py` chains them.
+
+| Script | What it does | Example |
+|---|---|---|
+| `Video_Automation/vertical_cut.py` | Trims shots and normalises them to a 1080×1920 / 30fps vertical cut, then concatenates | `python vertical_cut.py out.mp4 a.mp4:3-5.3 b.mp4:8-10.4` |
+| `Video_Automation/brand_overlay.py` | White logo with a white glow and a soft drop shadow, no box behind it | `python brand_overlay.py in.mp4 out.mp4 --logo Visuals/soliman_logo_white.png` |
+| `Video_Automation/whatsapp_pill.py` | Dark navy pill at the bottom with a gold WhatsApp glyph and the phone numbers | `python whatsapp_pill.py in.mp4 out.mp4 -n 01050500639 -n 01227877540` |
+| `Audio/mix_audio.py` | Music under a voiceover, ducking the music while the voice speaks | `python mix_audio.py in.mp4 out.mp4 --voice v.wav --music m.mp3` |
+| `Video_Automation/frame_sheet.py` | Frame sheet for review before posting | `python frame_sheet.py in.mp4 sheet.jpg --count 8` |
+| `Video_Automation/build_reel.py` | The whole pipeline in one command | `python build_reel.py --shot a.mp4:3-5.3 --logo ../Visuals/soliman_logo_white.png -n 01050500639 -n 01227877540 --out reel.mp4` |
+
+Shot syntax is `file.mp4:start-end` in seconds (`file.mp4` alone takes the first `--seconds` seconds). Requirements: Python 3.10+, FFmpeg on PATH, Pillow.
+
+**Fixed house rules:** nothing burned on the video except the logo and the numbers, no artificial motion, slow clean cuts. Logo top-right, small; numbers in the pill at the bottom.
+
+---
+
 ## سير العمل الكامل
 
 1. فكرة وسكربت: `Scripts/generate_script.py` (بـ Ollama).
@@ -111,7 +149,7 @@ Whisper موديل من OpenAI بيحوّل الكلام لمكتوب بدقة �
 3. تنضيف الصوت: `Audio/clean_audio.sh` (بـ FFmpeg).
 4. ترجمة تلقائية: `Audio/transcribe.py` (بـ faster-whisper) بيطلع `.srt`.
 5. صور وخلفيات: `Visuals/generate_image.py` و `Visuals/remove_background.py`.
-6. تجميع المقاطع: `Video_Automation/assemble_clips.py` (بـ MoviePy).
+6. الريل النهائي: `Video_Automation/build_reel.py` (قص + لوجو + أرقام + صوت + شيت فريمات).
 7. حرق الترجمة: `Video_Automation/burn_subtitles.sh` (بـ FFmpeg).
 8. الناتج النهائي: فيديو جاهز للنشر.
 
